@@ -3,8 +3,8 @@ import { Resend } from 'resend';
 
 let resend: Resend;
 
-// Todo lead do site vai para a caixa da WeExpand; responder vai direto ao visitante.
-const LEADS_TO = 'cleber.couto@we-expand.com';
+// Destino dos leads vem de variável privada (LEADS_TO): o repositório é público. Responder vai direto ao visitante.
+const LEADS_TO = process.env.LEADS_TO ?? '';
 
 const escape = (v: unknown) =>
   String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -17,6 +17,9 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'RESEND_API_KEY not configured' }, { status: 500 });
       }
       resend = new Resend(apiKey);
+    }
+    if (!LEADS_TO) {
+      return NextResponse.json({ error: 'LEADS_TO not configured' }, { status: 500 });
     }
 
     const body = await request.json();
